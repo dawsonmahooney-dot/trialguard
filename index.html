@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrialGuard: Never pay for a free trial you forgot about</title>
+  <meta name="description" content="TrialGuard reminds you 2 days, 24 hours, and 1 hour before a free trial turns into a charge.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f3a5f'/%3E%3Cpath d='M16 6l8 3.4v5.6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9.4z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    section.block { padding: 64px 0; }
+    section.block + section.block { border-top: 1px solid var(--line); }
+
+    /* Problem */
+    #problem { padding-top: 56px; }
+    .statement { display: grid; gap: 14px; margin-top: 8px; }
+    .s-line { display: grid; grid-template-columns: 40px 1fr; gap: 18px; align-items: baseline; padding: 22px 24px; }
+    .s-num { font-family: var(--serif); font-size: 1.9rem; line-height: 1; color: var(--brand); font-weight: 600; }
+    .s-line h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 2px 0 6px; }
+    .s-line p { margin: 0; font-size: 1.1rem; color: var(--ink); }
+
+    /* Solution */
+    #solution { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+    .mock { position: relative; padding: 26px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+    .mock-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; box-shadow: var(--shadow); }
+    .mock-head { display: flex; align-items: center; gap: 12px; }
+    .mock-av { width: 40px; height: 40px; border-radius: 8px; background: hsl(262 28% 92%); color: hsl(262 35% 30%); font-family: var(--serif); font-size: 1.15rem; font-weight: 600; display: grid; place-items: center; }
+    .mock-head div:nth-child(2) { flex: 1; }
+    .mock-head strong { display: block; }
+    .mock-head small { color: var(--muted); }
+    .mock-cd { font-weight: 650; font-size: 1.2rem; color: var(--red-strong); text-align: right; line-height: 1.1; }
+    .mock-cd small { display: block; font-weight: 400; font-size: .72rem; color: var(--muted); }
+    .mock-bar { height: 6px; background: var(--line-2); border-radius: 99px; margin: 14px 0 0; overflow: hidden; }
+    .mock-bar i { display: block; height: 100%; width: 92%; background: var(--red); border-radius: 99px; }
+    .mock-alert {
+      position: relative; margin: -6px 18px 0 auto; width: 82%; background: #fff; border-radius: 10px; padding: 16px; text-align: center;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--line); transform: translateY(14px);
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100% { transform: translateY(14px); } 50% { transform: translateY(8px); } }
+    .mock-alert .when { font-size: .68rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--red-strong); }
+    .mock-alert strong { display: block; margin: 2px 0 10px; font-family: var(--serif); font-weight: 600; font-size: 1.05rem; }
+    .mock-alert .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mock-alert .row span { font-size: .78rem; font-weight: 600; padding: 7px 0; border-radius: 6px; }
+    .mock-alert .row span:first-child { background: var(--brand); color: #fff; }
+    .mock-alert .row span:last-child { border: 1px solid var(--line); }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+    .step { padding: 24px; border-top: 3px solid var(--brand); }
+    .step-ico { display: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand); margin-bottom: 14px; }
+    .step-ico svg { width: 21px; height: 21px; }
+    .step .step-ico { display: none; }
+    .step .k { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; color: var(--brand); line-height: 1; margin-bottom: 12px; }
+    .step p { color: var(--muted); font-size: .95rem; margin: 0; }
+    .timeline { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .timeline span { font-size: .76rem; font-weight: 650; padding: 3px 8px; border-radius: 5px; background: var(--amber-50); color: var(--amber); }
+    .timeline span:last-child { background: var(--red-50); color: var(--red-strong); }
+
+    /* Did it work */
+    .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .result { padding: 24px; }
+    .result h3 { font-size: .98rem; margin-bottom: 8px; }
+    .result p { margin: 0; }
+
+    @media (max-width: 860px) {
+      .hero, .steps, .results { grid-template-columns: 1fr; }
+      .hero { gap: 36px; }
+      section.block { padding: 48px 0; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      nav a:not(.cta) { display: none; }
+      .s-line { grid-template-columns: 1fr; gap: 10px; padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="logo" href="index.html">
+        <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        TrialGuard
+      </a>
+      <nav>
+        <a href="#problem">Problem</a>
+        <a href="#solution">Solution</a>
+        <a href="#did-it-work">Did it work?</a>
+        <a href="presentation.html">Presentation</a>
+        <a class="cta" href="app.html">Open the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ THE PROBLEM ============
+         Write these three lines YOURSELF, word for word, with no AI.
+         Replace each gray sentence. -->
+    <section class="block" id="problem">
+      <div class="wrap narrow">
+        <p class="eyebrow rise">The problem</p>
+        <h2 class="rise" style="font-family:var(--serif);font-weight:600;font-size:2rem;margin-bottom:22px">Why this matters</h2>
+        <div class="statement">
+          <div class="card s-line rise d1">
+            <div class="s-num">1</div>
+            <div><h3>The problem</h3><p class="todo">[Write in your own words: what's broken, and for whom?]</p></div>
+          </div>
+          <div class="card s-line rise d2">
+            <div class="s-num">2</div>
+            <div><h3>How I found it</h3><p class="todo">[Write in your own words: what you noticed, and how you know it's real.]</p></div>
+          </div>
+          <div class="card s-line rise d3">
+            <div class="s-num">3</div>
+            <div><h3>What "fixed" looks like</h3><p class="todo">[Write in your own words: how you'd know the solution worked.]</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE SOLUTION ============ -->
+    <section class="block" id="solution">
+      <div class="wrap">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">The solution</p>
+            <h1>Never pay for a free trial you forgot about.</h1>
+            <p class="lead">TrialGuard keeps track of every free trial you start, and which card it will charge. It warns you <strong>2 days, 24 hours, and 1 hour</strong> before the trial ends, so you decide to keep it or cancel it before any money leaves your account.</p>
+            <div class="hero-actions">
+              <a class="btn lg" href="app.html">Open TrialGuard
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn lg secondary" href="#how">How it works</a>
+            </div>
+          </div>
+
+          <div class="mock" aria-hidden="true">
+            <div class="mock-card">
+              <div class="mock-head">
+                <div class="mock-av">M</div>
+                <div><strong>Music App</strong><small>$10.99/mo · Visa ending 4821</small></div>
+                <div class="mock-cd">58m<small>until charge</small></div>
+              </div>
+              <div class="mock-bar"><i></i></div>
+            </div>
+            <div class="mock-alert">
+              <div class="when">1 hour left</div>
+              <strong>Music App trial is ending</strong>
+              <div class="row"><span>I'll cancel it</span><span>Keep membership</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps" id="how">
+          <div class="card step">
+            <div class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="k">01</div>
+            <h3>Add the trial when you start it</h3>
+            <p>Service, trial length, price, and which card it's on. Takes about 20 seconds.</p>
+          </div>
+          <div class="card step">
+            <div class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div>
+            <div class="k">02</div>
+            <h3>Get three reminders</h3>
+            <p>As pop-ups in your browser, or as alarms in your phone's calendar.</p>
+            <div class="timeline"><span>2 days</span><span>24 hours</span><span>1 hour</span></div>
+          </div>
+          <div class="card step">
+            <div class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <div class="k">03</div>
+            <h3>Keep it or cancel it</h3>
+            <p>Every reminder asks one question. TrialGuard adds up the money you saved by cancelling in time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DID IT WORK? ============
+         Write this section YOURSELF after someone with the problem has used it. -->
+    <section class="block" id="did-it-work">
+      <div class="wrap">
+        <p class="eyebrow">Did it work?</p>
+        <h2 style="font-family:var(--serif);font-weight:600;font-size:2rem">Testing it on a real free trial</h2>
+        <div class="results" style="margin-top:22px">
+          <div class="card result">
+            <h3>How it was used, and by whom</h3>
+            <p class="todo">[Who tried it, and on which real trial?]</p>
+          </div>
+          <div class="card result">
+            <h3>Did it fix the problem? How do I know?</h3>
+            <p class="todo">[What happened when the reminders came in?]</p>
+          </div>
+          <div class="card result">
+            <h3>What I changed after testing</h3>
+            <p class="todo">[At least one change you made based on what you saw.]</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Built by <strong>Dawson Mooney</strong> · BMIS 235 Final Project</span>
+      <span><a href="app.html">App</a> · <a href="presentation.html">Presentation</a></span>
+    </div>
+  </footer>
+</body>
+</html>
