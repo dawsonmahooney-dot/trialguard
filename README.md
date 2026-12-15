@@ -23,3 +23,5 @@ It works offline, opens full screen, and puts a badge on the icon when a trial c
 - **Remembers your cards** and suggests common services as you type.
 - **Catches up**: if a trial ended while the app was closed, it asks whether you cancelled.
 - **Add all to calendar** exports every upcoming trial with its three alarms; **Back up / Restore** moves your trials between devices.
+
+- **Files**: `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it work offline.
