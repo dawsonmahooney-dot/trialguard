@@ -2,6 +2,8 @@
 
 Never pay for a free trial you forgot about.
 
+**Live site:** https://trialguard-2ug.pages.dev
+
 TrialGuard is a small web app for tracking free trials. When you start a trial, you add the service, the trial length, the price, and which card it will charge. TrialGuard counts down to the charge and reminds you **2 days, 24 hours, and 1 hour** before it ends, asking whether you want to keep the membership or cancel.
 
 - `index.html`: project home page (problem, solution, results)
