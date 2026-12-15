@@ -74,3 +74,11 @@ h2 { font-size: clamp(.76rem, 1vw, .88rem); text-transform: uppercase; letter-sp
 .slide:has(.problem) .grid { grid-template-columns: 1.75fr 1fr; gap: 4vw; }
 .slide:has(.problem) .back { margin-top: 3vh; }
 @media (max-width: 800px) { .slide:has(.problem) .grid { grid-template-columns: 1fr; } }
+
+/* Takeaways slide holds full paragraphs, so tighten it to fit one screen */
+.slide:has(.takeaways) { padding-top: 4.5vh; padding-bottom: 3vh; }
+.slide:has(.takeaways) header { padding-bottom: 2.4vh; margin-bottom: 3.2vh; }
+.slide:has(.takeaways) h1 { font-size: clamp(2rem, 3.8vw, 3.2rem); }
+.slide:has(.takeaways) .back { margin-top: 3vh; }
+.takeaways p { font-size: clamp(.95rem, min(1.3vw, 2.4vh), 1.2rem); line-height: 1.45; }
+.takeaways .num { margin-bottom: 1.6vh; }
