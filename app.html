@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TrialGuard: My trials</title>
+  <meta name="description" content="Track free trials and get reminded 2 days, 24 hours, and 1 hour before you're charged.">
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TrialGuard">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f3a5f'/%3E%3Cpath d='M16 6l8 3.4v5.6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9.4z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <style>
@@ -56,6 +64,7 @@
     .seg button:hover { border-color: var(--brand); color: var(--brand); }
     .seg button[aria-pressed="true"] { background: var(--brand-50); border-color: var(--brand); color: var(--brand); }
     .seg input { padding: 8px 8px; text-align: center; }
+    .seg:has(button[aria-pressed="true"]) input:not(:focus) { color: transparent; }
     .started { font-size: .84rem; color: var(--muted); margin-top: 8px; }
     .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; font-weight: 600; }
     .linkbtn:hover { text-decoration: underline; }
@@ -172,11 +181,68 @@
     @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes toastOut { to { opacity: 0; transform: translateY(6px); } }
 
+    /* ---------- Paste-an-email auto-fill ---------- */
+    .magic { margin: 0 0 18px; border: 1px solid var(--brand-100); background: var(--brand-50); border-radius: 9px; overflow: hidden; }
+    .magic-toggle { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 13px; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; color: var(--brand); }
+    .magic-toggle svg { width: 18px; height: 18px; flex: none; }
+    .magic-toggle strong { display: block; font-size: .9rem; }
+    .magic-toggle small { display: block; font-size: .78rem; color: var(--muted); font-weight: 400; }
+    .magic-toggle .chev { margin-left: auto; transition: transform .2s; color: var(--muted); }
+    .magic.open .chev { transform: rotate(180deg); }
+    .magic-body { padding: 0 13px 13px; display: none; }
+    .magic.open .magic-body { display: block; }
+    .magic textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: .86rem; padding: 10px 12px; border: 1px solid #d9d5cc; border-radius: 7px; background: #fff; color: var(--ink); }
+    .magic textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(31, 58, 95, .14); }
+    .magic-row { display: flex; gap: 8px; margin-top: 8px; }
+    .magic-row .btn { flex: 1; }
+    .magic-result { font-size: .82rem; margin-top: 8px; color: var(--ink-2); }
+    .magic-result.miss { color: var(--amber); }
+    .filled { animation: filled 1.6s var(--ease); }
+    @keyframes filled { 0%, 40% { background: #fff7e0; border-color: #d9a441; } 100% { background: #fff; } }
+
+    /* ---------- Toolbar under the list ---------- */
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; }
+    .tools .label-sm { font-size: .84rem; color: var(--ink-2); font-weight: 600; margin-right: 4px; }
+    .install-btn { display: none; }
+    .install-btn.show { display: inline-flex; }
+    .trial.flash { animation: flash 1.8s var(--ease); }
+    @keyframes flash { 0%, 50% { box-shadow: 0 0 0 4px rgba(31,58,95,.25); } 100% { box-shadow: var(--shadow-sm); } }
+
+    /* ---------- Phone: add form becomes a bottom sheet ---------- */
+    .sheet-top, .fab, .scrim { display: none; }
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
-      .add { position: static; order: 2; }
-      .list { order: 1; }
-      #jumpAdd { display: inline-flex; }
+      .add {
+        position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 55; margin: 0 auto; max-width: 560px;
+        max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain;
+        border-radius: 16px 16px 0 0; border-bottom: 0; padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+        transform: translateY(105%); transition: transform .32s var(--ease); box-shadow: var(--shadow-lg); visibility: hidden;
+      }
+      .add.open { transform: none; visibility: visible; }
+      .sheet-top { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -8px; background: #fff; margin: 0 -20px 6px; padding: 6px 12px 4px 20px; z-index: 1; }
+      .sheet-top .grab { position: absolute; left: 50%; top: 6px; width: 38px; height: 4px; margin-left: -19px; border-radius: 99px; background: var(--line); }
+      .scrim { display: block; position: fixed; inset: 0; z-index: 54; background: rgba(27, 30, 36, .38); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+      .scrim.show { opacity: 1; visibility: visible; }
+      .fab {
+        display: inline-flex; position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40;
+        height: 54px; padding: 0 20px 0 16px; border-radius: 999px; font-size: 1rem; box-shadow: 0 8px 24px rgba(31,58,95,.35);
+      }
+      .fab svg { width: 20px; height: 20px; }
+      body.sheet-open { overflow: hidden; }
+      body.sheet-open .fab { opacity: 0; pointer-events: none; }
+      .fab { transition: opacity .2s, background .15s; }
+      .list { padding-bottom: 72px; }
+      .toasts { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    }
+
+    /* ---------- Installed app (opened from the home screen) ---------- */
+    @media (display-mode: standalone) {
+      header.site { padding-top: env(safe-area-inset-top); }
+      header.site nav a { display: none; }
+      footer.site { display: none; }
+      .page-head { padding-top: 22px; }
+      body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      input, textarea, select { -webkit-user-select: text; user-select: text; }
     }
     @media (max-width: 600px) {
       .wrap { padding: 0 16px; }
@@ -192,6 +258,10 @@
       .t-actions .spacer { display: none; }
       .t-meta .dot { display: none; }
       .t-meta { flex-direction: column; gap: 0; align-items: flex-start; }
+      .tools .label-sm { width: 100%; }
+      .tools .btn { flex: 1; }
+      .tools #icsAll { flex-basis: 100%; }
+      .page-head h1 { font-size: 1.9rem; }
     }
   </style>
 </head>
@@ -205,6 +275,10 @@
       <nav>
         <a href="index.html">About</a>
         <a href="presentation.html">Presentation</a>
+        <button class="btn sm install-btn" id="installBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Install app
+        </button>
       </nav>
     </div>
   </header>
@@ -238,13 +312,34 @@
 
     <div class="layout">
       <!-- ============ Add a trial ============ -->
-      <form class="card add" id="form" autocomplete="off" novalidate>
-        <h2>Just started a free trial?</h2>
+      <div class="scrim" id="scrim"></div>
+      <form class="card add" id="form" autocomplete="off" novalidate aria-labelledby="addTitle">
+        <div class="sheet-top"><span class="grab"></span><span></span>
+          <button class="btn ghost icon" id="closeSheet" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <h2 id="addTitle">Just started a free trial?</h2>
         <p class="muted">Add it before you close the sign-up page.</p>
+
+        <div class="magic" id="magic">
+          <button class="magic-toggle" type="button" id="magicToggle" aria-expanded="false" aria-controls="magicBody">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>
+            <span><strong>Fill it in from your sign-up email</strong><small>Paste the confirmation email and TrialGuard reads it for you</small></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="magic-body" id="magicBody">
+            <textarea id="emailText" placeholder="Paste the email here, e.g. “Your 7-day free trial of … ends on Dec 21. You’ll be charged $9.99/month to your Visa ending in 4821.”" aria-label="Sign-up email text"></textarea>
+            <div class="magic-row">
+              <button class="btn secondary sm" type="button" id="pasteBtn">Paste from clipboard</button>
+              <button class="btn sm" type="button" id="readEmail">Fill in the form</button>
+            </div>
+            <div class="magic-result" id="magicResult" aria-live="polite"></div>
+          </div>
+        </div>
 
         <div class="field">
           <label for="name">What did you sign up for?</label>
-          <input id="name" required maxlength="40" placeholder="e.g. a streaming or music app">
+          <input id="name" required maxlength="40" placeholder="Start typing, e.g. Spotify" list="services">
+          <datalist id="services"></datalist>
         </div>
 
         <div class="field">
@@ -277,7 +372,8 @@
 
         <div class="field">
           <label for="card">Which card will be charged?</label>
-          <input id="card" required maxlength="40" placeholder="e.g. Visa ending 4821">
+          <input id="card" required maxlength="40" placeholder="e.g. Visa ending 4821" list="cards">
+          <datalist id="cards"></datalist>
           <div class="hint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
             Just a nickname so you know which card. Never enter your full card number.
@@ -317,10 +413,20 @@
 
         <div id="list"></div>
 
+        <div class="tools">
+          <span class="label-sm">Your data:</span>
+          <button class="btn secondary sm" id="icsAll" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+            Add all to calendar
+          </button>
+          <button class="btn secondary sm" id="exportBtn" type="button">Back up</button>
+          <button class="btn secondary sm" id="importBtn" type="button">Restore</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
         <p class="fineprint">
-          Pop-ups work while a TrialGuard tab is open. For reminders on your phone even when it's closed, use the
-          <strong>calendar</strong> button on a trial: it adds the charge date with all three alarms (Apple Calendar and Outlook keep them; Google Calendar may not).
-          Trials are saved only in this browser.
+          Reminders pop up whenever TrialGuard is open, and it catches up on anything you missed the next time you open it.
+          For alarms even when your phone is locked, tap <strong>Add all to calendar</strong>: each trial gets all three alarms (Apple Calendar and Outlook keep them; Google Calendar may not).
+          Trials are saved only on this device. Use <strong>Back up</strong> to move them.
         </p>
         <div class="demo">
           <strong>Demo tools:</strong>
@@ -347,6 +453,11 @@
     </div>
   </div>
 
+  <button class="btn fab" id="fab" type="button" aria-label="Add a trial">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Add trial
+  </button>
+
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <footer class="site">
@@ -366,6 +477,7 @@
     { id: '24h', before: DAY,     label: '24 hours' },
     { id: '1h',  before: HOUR,    label: '1 hour' },
   ];
+  const ENDED = { id: 'ended', before: 0, label: 'Trial ended' };
   const CYCLE = { month: '/mo', year: '/yr', week: '/wk' };
 
   const $ = (id) => document.getElementById(id);
@@ -468,11 +580,12 @@
     save();
     justAdded = t.id;
     resetForm();
+    closeSheet();
     setFilter('active');
     askForNotifications();
     const nxt = nextAlert(t);
     toast('Added ' + t.name + (nxt ? '. First reminder ' + fmtDT(nxt.at) + '.' : '.'));
-    if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (isPhone()) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   function resetForm() {
@@ -480,12 +593,168 @@
     $('days').value = 7; selectDays(7);
     $('start').value = todayStr(); $('start').hidden = true; $('startedRow').hidden = false;
     $('form').querySelector('details').open = false;
+    $('emailText').value = ''; $('magicResult').textContent = ''; setMagic(false);
+    fillCardDefault();
     updatePreview();
   }
 
-  $('jumpAdd').addEventListener('click', () => {
-    $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => $('name').focus({ preventScroll: true }), 400);
+  /* ---- Remembered cards + common services (type-ahead) ---- */
+  const SERVICES = ['Netflix', 'Spotify', 'Hulu', 'Disney+', 'Max', 'Peacock', 'Paramount+', 'Apple TV+', 'Apple Music',
+    'Apple One', 'iCloud+', 'YouTube Premium', 'YouTube TV', 'Amazon Prime', 'Prime Video', 'Audible', 'Kindle Unlimited',
+    'Crunchyroll', 'ESPN+', 'Sling TV', 'Fubo', 'Xbox Game Pass', 'PlayStation Plus', 'Nintendo Switch Online',
+    'Adobe Creative Cloud', 'Canva Pro', 'Microsoft 365', 'Google One', 'Dropbox', 'Notion', 'Grammarly', 'Duolingo',
+    'ChatGPT Plus', 'Claude Pro', 'LinkedIn Premium', 'NordVPN', 'ExpressVPN', 'Headspace', 'Calm', 'Peloton', 'Strava',
+    'MyFitnessPal', 'DoorDash DashPass', 'Uber One', 'Instacart+', 'Walmart+', 'HelloFresh', 'Chegg', 'Quizlet Plus', 'SiriusXM'];
+  function cardsUsed() {
+    const seen = new Set();
+    return trials.slice().sort((a, b) => (b.created || 0) - (a.created || 0)).map(t => t.card).filter(c => c && !seen.has(c.toLowerCase()) && seen.add(c.toLowerCase()));
+  }
+  function fillDatalists() {
+    $('services').innerHTML = SERVICES.map(s => '<option value="' + esc(s) + '">').join('');
+    $('cards').innerHTML = cardsUsed().map(c => '<option value="' + esc(c) + '">').join('');
+  }
+  function fillCardDefault() { const c = cardsUsed()[0]; if (c && !$('card').value) $('card').value = c; }
+
+  /* ---- Phone bottom sheet ---- */
+  const isPhone = () => window.matchMedia('(max-width: 900px)').matches;
+  function openSheet(focusId) {
+    fillDatalists();
+    if (isPhone()) { $('form').classList.add('open'); $('scrim').classList.add('show'); document.body.classList.add('sheet-open'); }
+    else $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $(focusId || 'name').focus({ preventScroll: true }), isPhone() ? 320 : 300);
+  }
+  function closeSheet() {
+    $('form').classList.remove('open'); $('scrim').classList.remove('show'); document.body.classList.remove('sheet-open');
+  }
+  $('jumpAdd').addEventListener('click', () => openSheet());
+  $('fab').addEventListener('click', () => openSheet());
+  $('closeSheet').addEventListener('click', closeSheet);
+  $('scrim').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('form').classList.contains('open') && !showing) closeSheet(); });
+
+  /* =================== Read a sign-up email =================== */
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const WORDNUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fourteen: 14, thirty: 30 };
+  const num = (s) => /^\d+$/.test(s) ? Number(s) : (WORDNUM[String(s).toLowerCase()] || NaN);
+  const unitDays = (u) => /week/i.test(u) ? 7 : /month/i.test(u) ? 30 : /year/i.test(u) ? 365 : 1;
+
+  function parseDate(s) {
+    s = s.trim().replace(/(\d)(st|nd|rd|th)\b/i, '$1').replace(/\./g, '');
+    let m, d, y, mo;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; mo = +m[2] - 1; d = +m[3]; }
+    else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/))) { mo = +m[1] - 1; d = +m[2]; y = m[3] ? +(m[3].length === 2 ? '20' + m[3] : m[3]) : null; }
+    else if ((m = s.match(/^([a-z]{3})[a-z]*\s+(\d{1,2})(?:,?\s*(\d{4}))?/i))) { mo = MONTHS.indexOf(m[1].toLowerCase()); d = +m[2]; y = m[3] ? +m[3] : null; }
+    else if ((m = s.match(/^(\d{1,2})\s+([a-z]{3})[a-z]*(?:,?\s*(\d{4}))?/i))) { d = +m[1]; mo = MONTHS.indexOf(m[2].toLowerCase()); y = m[3] ? +m[3] : null; }
+    if (m == null || mo < 0 || mo > 11 || !(d >= 1 && d <= 31)) return null;
+    const now = new Date();
+    const date = new Date(y || now.getFullYear(), mo, d, 9, 0, 0, 0);
+    if (!y && date < new Date(now.getFullYear(), now.getMonth(), now.getDate())) date.setFullYear(date.getFullYear() + 1);
+    return date;
+  }
+
+  function parseEmail(raw) {
+    const text = String(raw || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ');
+    const flat = text.replace(/\s*\n\s*/g, ' ');
+    const out = {};
+
+    // Service: a known name first, then common phrasings.
+    // Brand names are matched with their capital letters, so everyday words ("calm", "max") don't count.
+    const known = SERVICES.slice().sort((a, b) => b.length - a.length).find(s => new RegExp('(^|[^A-Za-z])' + s.replace(/[+.]/g, '\\$&') + '($|[^A-Za-z+])').test(flat));
+    if (known) out.name = known;
+    else {
+      const pats = [
+        /welcome to ([A-Z][\w&'+.-]*(?: [A-Z][\w&'+.-]*){0,2})/,
+        /(?:your|the) ([A-Z][\w&'+.-]*(?: [A-Z][\w&'+.-]*){0,2}) (?:free )?trial/,
+        /trial (?:of|for) ([A-Z][\w&'+.-]*(?: [A-Z][\w&'+.-]*){0,2})/,
+        /([A-Z][\w&'+.-]*(?: [A-Z][\w&'+.-]*){0,2}) (?:free trial|subscription|membership|Premium|Plus)/,
+        /^subject:.*?([A-Z][\w&'+.-]*(?: [A-Z][\w&'+.-]*){0,2})/im,
+      ];
+      const stop = /^(Your|The|Free|Trial|Thanks|Thank|Hi|Hello|Dear|Welcome|This|We|You|Subject|Re|Fwd)$/;
+      for (const p of pats) {
+        const m = flat.match(p);
+        if (m) { const n = m[1].split(' ').filter(w => !stop.test(w)).join(' ').replace(/[.,!:]+$/, ''); if (n.length >= 2) { out.name = n; break; } }
+      }
+    }
+
+    // Trial length.
+    const len = flat.match(/(\d{1,3}|one|two|three|four|six|seven|ten|twelve|fourteen|thirty|a|an)[- ](day|week|month)s?[- ](?:free[- ])?trial/i)
+      || flat.match(/free (?:for|trial of|trial for) (?:the first |your first )?(\d{1,3}|one|two|three|four|six|seven|ten|twelve|fourteen|thirty|a|an) (day|week|month)s?/i)
+      || flat.match(/(\d{1,3}|one|two|three|four|six|seven|ten|twelve|fourteen|thirty|a|an) (day|week|month)s? (?:for )?free/i);
+    if (len && num(len[1]) > 0) out.days = Math.min(365, num(len[1]) * unitDays(len[2]));
+
+    // When the charge happens.
+    const DATE = '((?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*\\d{4})?|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:,?\\s*\\d{4})?|\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?|\\d{4}-\\d{2}-\\d{2})';
+    const when = flat.match(new RegExp('(?:trial (?:ends|expires|will end)|ends|expires|renews|will (?:be )?(?:charged|billed|renew|start)|first (?:payment|charge|bill)|billing (?:date|starts|begins)|charged on|until)[^.]{0,60}?' + DATE, 'i'))
+      // "On 12/21/2026 you'll be billed …"
+      || flat.match(new RegExp('\\b(?:on|starting|from|after) ' + DATE + '[^.]{0,40}?(?:charged|billed|renew|pay)', 'i'));
+    if (when) {
+      const d = parseDate(when[2]);
+      if (d) out.end = d;
+    }
+
+    // Price and billing period.
+    const prices = [...flat.matchAll(/(?:US)?\$\s?(\d{1,4}(?:[.,]\d{2})?)(?:\s*(?:USD))?(?:\s*(?:\/|per|a|each|every)\s*(month|mo|year|yr|annum|week|wk))?/gi)]
+      .map(m => ({ v: Number(m[1].replace(',', '.')), unit: m[2] || '', i: m.index }))
+      .filter(p => p.v > 0);
+    if (prices.length) {
+      const best = prices.find(p => p.unit) || prices[0];
+      out.price = best.v;
+      const unit = best.unit || (flat.slice(best.i, best.i + 60).match(/monthly|annual(?:ly)?|yearly|weekly/i) || [''])[0];
+      out.cycle = /y|annu/i.test(unit) ? 'year' : /w/i.test(unit) ? 'week' : /m/i.test(unit) ? 'month' : undefined;
+    }
+
+    // Card: only the brand and last 4 digits, never a full number.
+    const card = flat.match(/(visa|mastercard|master card|amex|american express|discover|debit card|credit card|card)[^0-9\n]{0,24}?(?:ending(?: in)?|ends in|[•*xX]{2,}[ -]?)\s*(\d{4})\b/i);
+    if (card) {
+      const brand = card[1].toLowerCase().includes('master') ? 'Mastercard' : card[1].toLowerCase().includes('am') ? 'Amex'
+        : card[1].charAt(0).toUpperCase() + card[1].slice(1).toLowerCase();
+      out.card = brand + ' ending ' + card[2];
+    }
+
+    // A link to manage or cancel.
+    const url = (flat.match(/https?:\/\/[^\s<>"')]+/gi) || []).find(u => /cancel|account|subscription|membership|manage|billing|settings/i.test(u));
+    if (url) out.cancelUrl = url.replace(/[.,]+$/, '');
+    return out;
+  }
+
+  function applyParsed(p) {
+    const filled = [];
+    const set = (id, v) => { $(id).value = v; $(id).classList.remove('filled'); void $(id).offsetWidth; $(id).classList.add('filled'); };
+    if (p.name) { set('name', p.name); filled.push(p.name); }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (p.end) {
+      const days = Math.round((p.end - today) / DAY);
+      if (days >= 1) { set('days', days); selectDays(days); $('start').value = todayStr(); filled.push('charges ' + fmtD(p.end.getTime())); }
+    } else if (p.days) { set('days', p.days); selectDays(p.days); filled.push(p.days + '-day trial'); }
+    if (p.price) { set('price', p.price.toFixed(2)); if (p.cycle) $('cycle').value = p.cycle; filled.push(money(p.price) + (CYCLE[p.cycle] || '')); }
+    if (p.card) { set('card', p.card); filled.push(p.card); }
+    if (p.cancelUrl) { set('cancelUrl', p.cancelUrl); $('form').querySelector('details').open = true; filled.push('cancel link'); }
+    updatePreview();
+    const r = $('magicResult');
+    if (filled.length) {
+      r.className = 'magic-result';
+      r.textContent = 'Found: ' + filled.join(' · ') + '. Check the highlighted fields' + (p.price && p.card && p.name ? ', then tap Guard this trial.' : ' and fill in anything missing.');
+    } else {
+      r.className = 'magic-result miss';
+      r.textContent = 'Couldn’t find trial details in that text. Fill in the form below instead.';
+    }
+    return filled.length;
+  }
+
+  function setMagic(open) { $('magic').classList.toggle('open', open); $('magicToggle').setAttribute('aria-expanded', String(open)); }
+  $('magicToggle').addEventListener('click', () => { const o = !$('magic').classList.contains('open'); setMagic(o); if (o) $('emailText').focus(); });
+  $('readEmail').addEventListener('click', () => applyParsed(parseEmail($('emailText').value)));
+  $('emailText').addEventListener('paste', () => setTimeout(() => applyParsed(parseEmail($('emailText').value)), 0));
+  $('pasteBtn').addEventListener('click', async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (!txt) throw new Error('empty');
+      $('emailText').value = txt; applyParsed(parseEmail(txt));
+    } catch (_) {
+      $('emailText').focus();
+      $('magicResult').className = 'magic-result miss';
+      $('magicResult').textContent = 'Your browser blocked clipboard access. Long-press or right-click the box and choose Paste.';
+    }
   });
 
   /* =================== Trial state =================== */
@@ -578,6 +847,7 @@
     }
     $('notifNotice').hidden = !('Notification' in window) || Notification.permission !== 'default' || !live.length;
     justAdded = null;
+    updateBadge();
   }
 
   function activeCard(t, now) {
@@ -631,7 +901,7 @@
   $('list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
-    if (b.dataset.act === 'focus') return $('name').focus();
+    if (b.dataset.act === 'focus') return openSheet();
     const id = b.closest('[data-id]').dataset.id;
     const t = trials.find(x => x.id === id);
     ({
@@ -639,7 +909,7 @@
       keep: () => setStatus(id, 'kept'),
       undo: () => setStatus(id, 'active'),
       remove: () => remove(id),
-      ics: () => { downloadIcs(t); toast('Calendar file downloaded. Open it to add the reminders.'); },
+      ics: () => { downloadIcs([t], slug(t.name) + '-trial.ics'); toast('Calendar file downloaded. Open it to add the reminders.'); },
     })[b.dataset.act]();
   });
 
@@ -656,13 +926,13 @@
   }
 
   /* =================== Calendar file =================== */
-  function downloadIcs(t) {
+  function icsEvent(t) {
     const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const text = (s) => String(s).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
     const alarm = (trigger, label) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:' + trigger,
       'DESCRIPTION:' + text(t.name + ' charges you in ' + label + '. Cancel or keep?'), 'END:VALARM'];
-    const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TrialGuard//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    return [
+      'BEGIN:VEVENT',
       'UID:' + t.id + '@trialguard', 'DTSTAMP:' + fmt(Date.now()),
       'DTSTART:' + fmt(t.end - 15 * MIN), 'DTEND:' + fmt(t.end),
       'SUMMARY:' + text('Free trial ends: ' + t.name + ' (' + money(t.price) + ' on ' + t.card + ')'),
@@ -670,14 +940,53 @@
       ...(t.cancelUrl ? ['URL:' + t.cancelUrl] : []),
       // The event starts 15 minutes before the charge, so offsets are 15 minutes shorter.
       ...alarm('-PT2865M', '2 days'), ...alarm('-PT1425M', '24 hours'), ...alarm('-PT45M', '1 hour'),
-      'END:VEVENT', 'END:VCALENDAR',
+      'END:VEVENT',
     ];
+  }
+  function downloadFile(name, type, body) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
-    a.download = t.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() + '-trial.ics';
+    a.href = URL.createObjectURL(new Blob([body], { type }));
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
+  function downloadIcs(list, name) {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TrialGuard//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:TrialGuard',
+      ...list.flatMap(icsEvent), 'END:VCALENDAR'];
+    downloadFile(name, 'text/calendar', lines.join('\r\n'));
+  }
+  const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+
+  $('icsAll').addEventListener('click', () => {
+    const live = trials.filter(t => t.status === 'active' && t.end > Date.now());
+    if (!live.length) return toast('No upcoming trials to add yet.');
+    downloadIcs(live, 'trialguard-reminders.ics');
+    toast('Calendar file with ' + live.length + (live.length === 1 ? ' trial' : ' trials') + ' downloaded. Open it to add the alarms.');
+  });
+
+  /* =================== Back up and restore =================== */
+  $('exportBtn').addEventListener('click', () => {
+    if (!trials.length) return toast('Nothing to back up yet.');
+    downloadFile('trialguard-backup-' + todayStr() + '.json', 'application/json', JSON.stringify({ app: 'TrialGuard', version: 1, exported: new Date().toISOString(), trials }, null, 2));
+    toast('Backup saved. Open it on another device with Restore.');
+  });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async () => {
+    const f = $('importFile').files[0];
+    $('importFile').value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const list = Array.isArray(data) ? data : data.trials;
+      const ok = (list || []).filter(t => t && t.id && t.name && Number.isFinite(t.end));
+      if (!ok.length) throw new Error('none');
+      const before = trials.slice();
+      let added = 0;
+      ok.forEach(t => { if (!trials.some(x => x.id === t.id)) { trials.push({ sent: {}, status: 'active', ...t }); added++; } });
+      save(); render();
+      toast(added ? 'Restored ' + added + (added === 1 ? ' trial.' : ' trials.') : 'Those trials are already here.', added ? () => { trials = before; save(); render(); } : null);
+    } catch (_) { toast('That file isn’t a TrialGuard backup.'); }
+  });
 
   /* =================== Alerts =================== */
   function tick() {
@@ -690,8 +999,14 @@
         due.forEach(a => { t.sent[a.id] = 'sent'; });
         changed = true;
         fire(t, due[due.length - 1]);   // only the most urgent, never three at once
+      } else if (now >= t.end && !t.sent.ended) {
+        // The trial ran out while the app was closed or unanswered: ask what happened.
+        t.sent.ended = 'sent';
+        changed = true;
+        fire(t, ENDED);
       }
     }
+    if (changed) updateBadge();
     if (changed) save();
     if (changed || trials.some(t => buckets[t.id] !== bucketOf(t, now))) return render();
     document.querySelectorAll('.trial[data-id]').forEach(el => {
@@ -703,13 +1018,30 @@
   }
 
   function fire(t, alert) {
-    const title = t.name + ' charges you in ' + alert.label;
-    const body = money(t.price) + (CYCLE[t.cycle] || '') + ' on ' + t.card + '. Cancel or keep?';
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try { const n = new Notification(title, { body, tag: t.id + alert.id, requireInteraction: true }); n.onclick = () => { window.focus(); n.close(); }; } catch (_) {}
-    }
+    const ended = alert.id === 'ended';
+    const title = ended ? t.name + ' trial has ended' : t.name + ' charges you in ' + alert.label;
+    const body = ended ? 'Did you cancel in time? Check ' + t.card + '.' : money(t.price) + (CYCLE[t.cycle] || '') + ' on ' + t.card + '. Cancel or keep?';
+    notify(title, body, t.id + alert.id, t.id);
     queue.push({ trialId: t.id, alert, t });
     if (!showing) nextModal();
+  }
+
+  // System notification. Phones only allow these through the service worker; desktops accept either.
+  function notify(title, body, tag, trialId) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', requireInteraction: true, data: { trialId } };
+    const fallback = () => { try { const n = new Notification(title, opts); n.onclick = () => { window.focus(); n.close(); }; } catch (_) {} };
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(fallback);
+    } else fallback();
+  }
+
+  // Number on the home-screen icon: trials charging in the next 2 days.
+  function updateBadge() {
+    if (!('setAppBadge' in navigator)) return;
+    const now = Date.now();
+    const n = trials.filter(t => t.status === 'active' && t.end > now && t.end - now <= 2 * DAY).length;
+    (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
   }
 
   let lastFocus = null;
@@ -721,11 +1053,15 @@
       return;
     }
     const { t, alert } = showing;
-    const urgent = alert.id === '1h';
+    const ended = alert.id === 'ended';
+    const urgent = alert.id === '1h' || ended;
     $('mIco').className = 'm-ico' + (urgent ? ' urgent' : '');
     $('mWhen').className = 'm-when' + (urgent ? ' urgent' : '');
-    $('mWhen').textContent = (showing.test ? 'Test · ' : '') + alert.label + ' left';
-    $('mTitle').textContent = t.name + ' trial is ending';
+    $('mWhen').textContent = (showing.test ? 'Test · ' : '') + (ended ? 'Trial ended ' + fmtD(t.end) : alert.label + ' left');
+    $('mTitle').textContent = ended ? 'Did you cancel ' + t.name + '?' : t.name + ' trial is ending';
+    $('mBody').textContent = ended ? 'If you didn’t, your card may have been charged.' : 'Do you want to keep it, or cancel before you’re charged?';
+    $('mCancel').textContent = ended ? 'Yes, I cancelled' : 'I’ll cancel it';
+    $('mKeep').textContent = ended ? 'No, I’m keeping it' : 'Keep membership';
     $('mCharge').innerHTML = ICON.card.replace('<svg', '<svg width="16" height="16"') + money(t.price) + (CYCLE[t.cycle] || '') + ' on ' + esc(t.card);
     $('mLater').parentElement.hidden = urgent || !!showing.test;
     lastFocus = lastFocus || document.activeElement;
@@ -735,7 +1071,7 @@
   $('mCancel').addEventListener('click', () => {
     if (!showing.test && showing.trialId) {
       const t = trials.find(x => x.id === showing.trialId);
-      if (t && t.cancelUrl) window.open(t.cancelUrl, '_blank', 'noopener');
+      if (t && t.cancelUrl && showing.alert.id !== 'ended') window.open(t.cancelUrl, '_blank', 'noopener');
       setStatus(showing.trialId, 'cancelled');
     }
     nextModal();
@@ -778,9 +1114,70 @@
     if (!showing) nextModal();
   });
 
+  /* =================== Install as an app =================== */
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let installEvent = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('installBtn').classList.add('show'); });
+  window.addEventListener('appinstalled', () => { $('installBtn').classList.remove('show'); toast('TrialGuard is installed. Open it from your home screen or dock.'); });
+  if (isIOS && !standalone()) $('installBtn').classList.add('show');
+  $('installBtn').addEventListener('click', async () => {
+    if (installEvent) {
+      installEvent.prompt();
+      const { outcome } = await installEvent.userChoice;
+      installEvent = null;
+      if (outcome === 'accepted') $('installBtn').classList.remove('show');
+    } else if (isIOS) {
+      toast('In Safari, tap the Share button, then “Add to Home Screen”.');
+    }
+  });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.type === 'open-trial') focusTrial(e.data.id); });
+  }
+  if (standalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  /* =================== Links into the app =================== */
+  // /app?action=add, /app?action=paste, /app?trial=<id>, shared text from other apps (?text=),
+  // or a pre-filled form: /app?name=Spotify&days=30&price=11.99&cycle=month
+  function focusTrial(id) {
+    const t = trials.find(x => x.id === id);
+    if (!t) return;
+    setFilter(t.status === 'active' ? 'active' : 'decided');
+    const el = document.querySelector('.trial[data-id="' + CSS.escape(id) + '"]');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); }
+  }
+  function handleLink() {
+    const q = new URLSearchParams(location.search);
+    const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n');
+    if (q.get('trial')) focusTrial(q.get('trial'));
+    if (shared) {
+      openSheet('emailText'); setMagic(true); $('emailText').value = shared; applyParsed(parseEmail(shared));
+    } else if (q.get('action') === 'paste') {
+      openSheet('emailText'); setMagic(true);
+    } else if (q.get('name') || q.get('price') || q.get('days')) {
+      openSheet();
+      if (q.get('name')) $('name').value = q.get('name').slice(0, 40);
+      if (Number(q.get('days')) >= 1) { $('days').value = Number(q.get('days')); selectDays(Number(q.get('days'))); }
+      if (Number(q.get('price')) >= 0 && q.get('price')) $('price').value = Number(q.get('price'));
+      if (CYCLE[q.get('cycle')]) $('cycle').value = q.get('cycle');
+      if (q.get('card')) $('card').value = q.get('card').slice(0, 40);
+      updatePreview();
+    } else if (q.get('action') === 'add') {
+      openSheet();
+    }
+    if ([...q.keys()].some(k => k !== 'source')) history.replaceState(null, '', location.pathname);
+  }
+
+  fillDatalists();
+  fillCardDefault();
   render();
   tick();
   setInterval(tick, 1000);
+  handleLink();
+  // Check right away when the app comes back to the front, so a missed reminder shows up at once.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   window.addEventListener('storage', (e) => { if (e.key === KEY) { trials = load(); render(); } });
 })();
 </script>

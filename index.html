@@ -6,6 +6,9 @@
   <title>TrialGuard: Never pay for a free trial you forgot about</title>
   <meta name="description" content="TrialGuard reminds you 2 days, 24 hours, and 1 hour before a free trial turns into a charge.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f3a5f'/%3E%3Cpath d='M16 6l8 3.4v5.6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9.4z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#1f3a5f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <style>
     section.block { padding: 64px 0; }
@@ -23,6 +26,7 @@
     #solution { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
     .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .install-note { font-size: .86rem; color: var(--muted); margin: 14px 0 0; max-width: 460px; }
 
     .mock { position: relative; padding: 26px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
     .mock-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; box-shadow: var(--shadow); }
@@ -133,6 +137,7 @@
               </a>
               <a class="btn lg secondary" href="#how">How it works</a>
             </div>
+            <p class="install-note">Works on any phone or computer. Open it, then choose <strong>Install app</strong> (or in Safari, Share &rarr; <strong>Add to Home Screen</strong>) to keep it on your home screen.</p>
           </div>
 
           <div class="mock" aria-hidden="true">

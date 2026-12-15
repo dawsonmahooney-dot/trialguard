@@ -11,3 +11,15 @@ TrialGuard is a small web app for tracking free trials. When you start a trial, 
 Plain HTML, CSS and JavaScript with no build step. Trials are saved in the browser's local storage; nothing is sent to a server.
 
 Built by Dawson Mooney for BMIS 235.
+
+## Install it like an app
+Open the site on a phone or computer and choose **Install app** (in Safari: Share → Add to Home Screen).
+It works offline, opens full screen, and puts a badge on the icon when a trial charges within 2 days.
+
+## Automation
+- **Paste a sign-up email** and TrialGuard fills in the service, trial length or end date, price, card (last 4 digits only) and cancel link.
+- **Share to TrialGuard** from another app on Android once it's installed; the shared email is read the same way.
+- **Pre-filled links**: `/app?name=Spotify&days=30&price=11.99&cycle=month` opens the form already filled in.
+- **Remembers your cards** and suggests common services as you type.
+- **Catches up**: if a trial ended while the app was closed, it asks whether you cancelled.
+- **Add all to calendar** exports every upcoming trial with its three alarms; **Back up / Restore** moves your trials between devices.
