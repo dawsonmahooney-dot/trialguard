@@ -1,5 +1,5 @@
 /* TrialGuard service worker: works offline and shows reminder notifications. */
-const CACHE = 'trialguard-v2';
+const CACHE = 'trialguard-v3';
 const SHELL = ['/', '/app', '/index.html', '/app.html', '/style.css', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg', '/icons/apple-touch-icon.png'];
 

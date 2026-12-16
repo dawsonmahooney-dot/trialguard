@@ -36,7 +36,7 @@
 
       <!-- Right: two cards -->
       <section class="cards">
-        <a class="card primary rise d2" href="app.html">
+        <a class="card primary rise d2" href="app.html?demo">
           <span class="key">1</span>
           <h3>The solution <span class="arrow">→</span></h3>
           <p>Log a free trial when you start it. Get reminders 2 days, 24 hours, and 1 hour before you're charged.</p>
@@ -54,7 +54,7 @@
   <script>
     document.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === '1') location.href = 'app.html';
+      if (e.key === '1') location.href = 'app.html?demo';
       if (e.key === '2' || e.key === 'ArrowRight') location.href = 'takeaways.html';
     });
   </script>

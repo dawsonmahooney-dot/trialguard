@@ -14,7 +14,55 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f3a5f'/%3E%3Cpath d='M16 6l8 3.4v5.6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9.4z' fill='none' stroke='white' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script>if (/[?&]demo\b/.test(location.search)) document.documentElement.classList.add('demo-mode');</script>
   <style>
+    /* Smooth page-to-page fades in browsers that support it */
+    @view-transition { navigation: auto; }
+
+    /* ---------- Guided demo (app.html?demo) ---------- */
+    .demo-nav { display: none; }
+    .dg { display: none; }
+    html.demo-mode header.site nav, html.demo-mode footer.site, html.demo-mode .tools, html.demo-mode .fineprint,
+    html.demo-mode .demo, html.demo-mode #notifNotice, html.demo-mode #jumpAdd, html.demo-mode .fab,
+    html.demo-mode .m-later { display: none !important; }
+    html.demo-mode .demo-nav { display: flex; align-items: center; gap: 10px; }
+    .demo-nav .tag { font-size: .78rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+    .demo-nav a.back { color: var(--muted); font-size: .9rem; padding: 6px 8px; }
+    .demo-nav a.back:hover { color: var(--ink); }
+    html.demo-mode body { padding-bottom: 190px; }
+    html.demo-mode .dg {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center;
+      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 65;
+      width: min(760px, calc(100vw - 24px)); padding: 16px 20px 18px; border-radius: 14px;
+      background: #1f3a5f; color: #fff; box-shadow: 0 18px 40px rgba(20, 30, 50, .28);
+      animation: dgIn .35s ease both;
+    }
+    @keyframes dgIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .dg-dots { grid-column: 1 / -1; display: flex; gap: 6px; }
+    .dg-dots span { height: 4px; flex: 1; border-radius: 4px; background: rgba(255,255,255,.22); transition: background .3s; }
+    .dg-dots span.on { background: #fff; }
+    .dg-k { font-size: .74rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.65); margin-top: 6px; }
+    .dg h3 { margin: 2px 0 4px; font-size: 1.15rem; color: #fff; }
+    .dg p { margin: 0; color: rgba(255,255,255,.82); font-size: .94rem; line-height: 1.45; }
+    .dg-actions { display: flex; gap: 8px; align-items: center; }
+    .dg .btn { background: #fff; color: #1f3a5f; border-color: #fff; white-space: nowrap; }
+    .dg .btn:hover { background: #eef2f7; }
+    .dg .btn.ghosty { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+    .dg .btn.ghosty:hover { background: rgba(255,255,255,.1); }
+    .dg .kbd { font-size: .72rem; color: rgba(255,255,255,.5); margin-left: 4px; }
+    .dg-body.swap { animation: dgSwap .3s ease both; }
+    @keyframes dgSwap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .dg-spot { position: relative; z-index: 2; box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(31,58,95,.55) !important; border-radius: 12px; transition: box-shadow .3s; }
+    html.demo-mode .toasts { bottom: auto; top: 76px; }
+    @media (max-width: 900px) {
+      html.demo-mode .add.open { padding-bottom: 210px; }
+      .demo-nav .tag { display: none; }
+    }
+    @media (max-width: 600px) {
+      html.demo-mode .dg { grid-template-columns: 1fr; padding: 14px 16px 16px; }
+      .dg-actions .btn { flex: 1; justify-content: center; }
+      .dg .kbd { display: none; }
+    }
     /* ---------- Page head + stats ---------- */
     .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 36px 0 22px; }
     .page-head h1 { margin: 0 0 4px; font-size: 2.2rem; }
@@ -280,6 +328,11 @@
           Install app
         </button>
       </nav>
+      <div class="demo-nav">
+        <span class="tag">Live demo</span>
+        <a class="back" href="presentation.html">← Slide</a>
+        <a class="btn sm" href="takeaways.html">Takeaways →</a>
+      </div>
     </div>
   </header>
 
@@ -460,6 +513,20 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
+  <!-- Step-by-step guide, shown only in demo mode -->
+  <div class="dg" id="dg" role="region" aria-label="Demo guide">
+    <div class="dg-dots" id="dgDots"></div>
+    <div class="dg-body" id="dgBody">
+      <div class="dg-k" id="dgK"></div>
+      <h3 id="dgT"></h3>
+      <p id="dgP"></p>
+    </div>
+    <div class="dg-actions">
+      <button class="btn sm ghosty" id="dgAgain" type="button" hidden>Run it again</button>
+      <button class="btn" id="dgNext" type="button"></button>
+    </div>
+  </div>
+
   <footer class="site">
     <div class="wrap">
       <span>Built by <strong>Dawson Mooney</strong> · BMIS 235 Final Project</span>
@@ -471,6 +538,9 @@
 (function () {
   'use strict';
   const KEY = 'trialguard.v1';
+  // Demo mode (app.html?demo): a guided walk-through for the presentation. Its trials live in memory only,
+  // so it never touches the trials you saved for real.
+  const DEMO = document.documentElement.classList.contains('demo-mode');
   const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
   const ALERTS = [
     { id: '2d',  before: 2 * DAY, label: '2 days' },
@@ -502,8 +572,8 @@
   let buckets = {};          // last visual state per trial, to know when to redraw
   let queue = [], showing = null;
 
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } }
-  function save() { localStorage.setItem(KEY, JSON.stringify(trials)); }
+  function load() { if (DEMO) return []; try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } }
+  function save() { if (!DEMO) localStorage.setItem(KEY, JSON.stringify(trials)); }
   const startOf = (t) => t.start || (t.end - (t.days || 7) * DAY);
 
   /* =================== Form =================== */
@@ -582,7 +652,7 @@
     resetForm();
     closeSheet();
     setFilter('active');
-    askForNotifications();
+    if (!DEMO) askForNotifications();
     const nxt = nextAlert(t);
     toast('Added ' + t.name + (nxt ? '. First reminder ' + fmtDT(nxt.at) + '.' : '.'));
     if (isPhone()) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -793,6 +863,7 @@
     const prev = t.status;
     t.status = status; t.decided = Date.now();
     save(); render();
+    if (DEMO) document.dispatchEvent(new CustomEvent('tg-decided', { detail: { status, t } }));
     if (opts.quiet) return;
     const msg = status === 'cancelled' ? 'Marked ' + t.name + ' as cancelled. ' + money(t.price) + ' saved.'
       : status === 'kept' ? 'Keeping ' + t.name + '. Reminders turned off.'
@@ -1028,7 +1099,7 @@
 
   // System notification. Phones only allow these through the service worker; desktops accept either.
   function notify(title, body, tag, trialId) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (DEMO || !('Notification' in window) || Notification.permission !== 'granted') return;
     const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', requireInteraction: true, data: { trialId } };
     const fallback = () => { try { const n = new Notification(title, opts); n.onclick = () => { window.focus(); n.close(); }; } catch (_) {} };
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -1071,7 +1142,7 @@
   $('mCancel').addEventListener('click', () => {
     if (!showing.test && showing.trialId) {
       const t = trials.find(x => x.id === showing.trialId);
-      if (t && t.cancelUrl && showing.alert.id !== 'ended') window.open(t.cancelUrl, '_blank', 'noopener');
+      if (!DEMO && t && t.cancelUrl && showing.alert.id !== 'ended') window.open(t.cancelUrl, '_blank', 'noopener');
       setStatus(showing.trialId, 'cancelled');
     }
     nextModal();
@@ -1138,6 +1209,95 @@
   }
   if (standalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+
+  /* =================== Guided demo =================== */
+  function startDemo() {
+    const charge = new Date(); charge.setDate(charge.getDate() + 7);
+    const chargeStr = charge.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const EMAIL = 'Subject: Your Spotify Premium free trial has started\n\n' +
+      'Thanks for trying Spotify Premium! Your 7-day free trial ends on ' + chargeStr + '. ' +
+      'After that, you’ll be charged $11.99/month to your Visa ending in 4821 unless you cancel before then.';
+    let step = 0, decided = null;
+    const spot = (el) => {
+      document.querySelectorAll('.dg-spot').forEach(x => x.classList.remove('dg-spot'));
+      if (!el) return;
+      el.classList.add('dg-spot');
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    };
+    const firstTrial = () => document.querySelector('.trial[data-id]');
+    const STEPS = [
+      { t: 'You just started a Spotify free trial',
+        p: 'Spotify sent a confirmation email. Instead of typing everything in, paste it into TrialGuard.',
+        btn: 'Read the email',
+        enter() {
+          // Open the phone sheet without focusing a field, so the arrow key keeps working.
+          if (isPhone()) { fillDatalists(); $('form').classList.add('open'); $('scrim').classList.add('show'); document.body.classList.add('sheet-open'); }
+          setMagic(true); $('emailText').value = EMAIL; $('magicResult').textContent = '';
+          spot($('magic'));
+        },
+        next() { applyParsed(parseEmail($('emailText').value)); } },
+      { t: 'It filled in the form for you',
+        p: 'It found the service, the charge date, the price and the card. Only the last 4 digits, never the full card number.',
+        btn: 'Guard this trial',
+        enter() { spot($('form')); },
+        next() { $('form').requestSubmit(); } },
+      { t: 'Now the trial is being watched',
+        p: 'A live countdown to the charge, with reminders set for 2 days, 24 hours and 1 hour before.',
+        btn: 'Skip ahead 5 days',
+        enter() { setTimeout(() => spot(firstTrial()), 80); },
+        next() {
+          // Fast-forward: move the charge to just under 2 days away, so the 2-day reminder is due now.
+          const t = trials.find(x => x.status === 'active');
+          if (t) { t.end = Date.now() + 2 * DAY - 3000; t.start = t.end - 7 * DAY; }
+          spot(null); tick();
+        } },
+      { t: 'Two days before the charge, it asks',
+        p: 'Cancel or keep? Click “I’ll cancel it” to cancel before you’re charged.',
+        btn: null,
+        enter() {} },
+      { t: () => decided === 'kept' ? 'Kept on purpose, no surprise' : 'Cancelled before the charge',
+        p: () => decided === 'kept' ? 'You chose to keep it, so the reminders stop. You knew exactly what you’d pay and when.'
+          : '$11.99 saved. It shows under “Saved by cancelling”, and no surprise charge hits the card.',
+        btn: 'Takeaways →',
+        enter() { spot($('statSaved').closest('.stat')); $('dgAgain').hidden = false; },
+        next() { location.href = 'takeaways.html'; } },
+    ];
+    const val = (v) => typeof v === 'function' ? v() : v;
+    $('dgDots').innerHTML = STEPS.map(() => '<span></span>').join('');
+    function go(i) {
+      step = i;
+      const s = STEPS[i];
+      $('dgK').textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length;
+      $('dgT').textContent = val(s.t);
+      $('dgP').textContent = val(s.p);
+      $('dgNext').hidden = !s.btn;
+      if (s.btn) $('dgNext').innerHTML = esc(s.btn) + '<span class="kbd">→</span>';
+      $('dgAgain').hidden = true;
+      [...$('dgDots').children].forEach((d, n) => d.classList.toggle('on', n <= i));
+      const b = $('dgBody'); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+      s.enter();
+    }
+    function advance() {
+      const s = STEPS[step];
+      if (!s.btn) return;
+      if (s.next) s.next();
+      if (step < STEPS.length - 1) go(step + 1);
+    }
+    $('dgNext').addEventListener('click', advance);
+    $('dgAgain').addEventListener('click', () => location.reload());
+    document.addEventListener('tg-decided', (e) => {
+      if (e.detail.status === 'active') return;
+      decided = e.detail.status;
+      if (step < STEPS.length - 1) setTimeout(() => go(STEPS.length - 1), 250);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' || showing) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      e.preventDefault(); advance();
+    });
+    go(0);
+  }
+
   /* =================== Links into the app =================== */
   // /app?action=add, /app?action=paste, /app?trial=<id>, shared text from other apps (?text=),
   // or a pre-filled form: /app?name=Spotify&days=30&price=11.99&cycle=month
@@ -1149,6 +1309,7 @@
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); }
   }
   function handleLink() {
+    if (DEMO) return;
     const q = new URLSearchParams(location.search);
     const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n');
     if (q.get('trial')) focusTrial(q.get('trial'));
@@ -1176,6 +1337,7 @@
   tick();
   setInterval(tick, 1000);
   handleLink();
+  if (DEMO) startDemo();
   // Check right away when the app comes back to the front, so a missed reminder shows up at once.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   window.addEventListener('storage', (e) => { if (e.key === KEY) { trials = load(); render(); } });

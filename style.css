@@ -130,3 +130,6 @@ footer.site strong { color: var(--ink); }
 
 /* Keep anchored sections clear of the sticky header */
 section[id] { scroll-margin-top: 64px; }
+
+/* Smooth page-to-page fades in browsers that support it */
+@view-transition { navigation: auto; }
